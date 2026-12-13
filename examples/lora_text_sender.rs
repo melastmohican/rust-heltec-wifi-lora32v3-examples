@@ -22,6 +22,8 @@ use heapless::String;
 use lora_phy::mod_params::SpreadingFactor;
 use rust_heltec_wifi_lora32v3_examples as board;
 
+mod common;
+
 esp_bootloader_esp_idf::esp_app_desc!();
 
 #[esp_rtos::main]
@@ -32,8 +34,8 @@ async fn main(_spawner: Spawner) -> ! {
 
     let mut led = Output::new(p.GPIO35, Level::Low, OutputConfig::default());
     let (mut oled, _oled_pins) =
-        board::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
-    board::show_lines(&mut oled, &["LoRa Text Sender", "Initializing..."]);
+        common::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
+    common::show_lines(&mut oled, &["LoRa Text Sender", "Initializing..."]);
     let mut radio = board::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
     )
@@ -64,7 +66,7 @@ async fn main(_spawner: Spawner) -> ! {
 
         let mut l1: String<24> = String::new();
         write!(l1, "Sending #{}", hundredths).unwrap();
-        board::show_lines(&mut oled, &["LoRa Text Sender", &l1, text.as_str()]);
+        common::show_lines(&mut oled, &["LoRa Text Sender", &l1, text.as_str()]);
 
         led.set_high();
         let result = async {
@@ -79,14 +81,14 @@ async fn main(_spawner: Spawner) -> ! {
         match result {
             Ok(()) => {
                 info!("TX done......");
-                board::show_lines(
+                common::show_lines(
                     &mut oled,
                     &["LoRa Text Sender", &l1, text.as_str(), "Sent!"],
                 );
             }
             Err(e) => {
                 info!("TX failed: {}", e);
-                board::show_lines(&mut oled, &["LoRa Text Sender", "TX Failed!"]);
+                common::show_lines(&mut oled, &["LoRa Text Sender", "TX Failed!"]);
             }
         }
     }

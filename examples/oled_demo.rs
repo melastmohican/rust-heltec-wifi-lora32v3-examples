@@ -7,6 +7,8 @@
 
 use core::fmt::Write;
 
+use common::Oled;
+use common::images::{WIFI_LOGO, WIFI_LOGO_HEIGHT, WIFI_LOGO_WIDTH};
 use defmt::info;
 use embassy_executor::Spawner;
 use embassy_time::{Duration, Instant, Timer};
@@ -22,8 +24,8 @@ use esp_hal::clock::CpuClock;
 use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 use heapless::String;
-use rust_heltec_wifi_lora32v3_examples::images::{WIFI_LOGO, WIFI_LOGO_HEIGHT, WIFI_LOGO_WIDTH};
-use rust_heltec_wifi_lora32v3_examples::{self as board, Oled};
+
+mod common;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -133,7 +135,7 @@ async fn main(_spawner: Spawner) -> ! {
     let timg0 = TimerGroup::new(p.TIMG0);
     esp_rtos::start(timg0.timer0, p.FROM_CPU_INTR0);
 
-    let (mut oled, _pins) = board::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
+    let (mut oled, _pins) = common::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
     info!("OLED demo running");
 
     let mut mode = 0;

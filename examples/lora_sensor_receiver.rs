@@ -21,6 +21,8 @@ use heapless::String;
 use lora_phy::mod_params::{RxMode, SpreadingFactor};
 use rust_heltec_wifi_lora32v3_examples as board;
 
+mod common;
+
 esp_bootloader_esp_idf::esp_app_desc!();
 
 #[esp_rtos::main]
@@ -31,8 +33,8 @@ async fn main(_spawner: Spawner) -> ! {
 
     let mut led = Output::new(p.GPIO35, Level::Low, OutputConfig::default());
     let (mut oled, _oled_pins) =
-        board::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
-    board::show_lines(&mut oled, &["LoRa Receiver", "Initializing..."]);
+        common::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
+    common::show_lines(&mut oled, &["LoRa Receiver", "Initializing..."]);
 
     let mut radio = board::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
@@ -40,7 +42,7 @@ async fn main(_spawner: Spawner) -> ! {
     .await;
     let modulation = board::lora_modulation(&mut radio, SpreadingFactor::_10);
     let packet = board::lora_rx_packet(&mut radio, &modulation);
-    board::show_lines(
+    common::show_lines(
         &mut oled,
         &["LoRa Receiver", "Ready!", "Waiting for", "packets..."],
     );
@@ -79,7 +81,7 @@ async fn main(_spawner: Spawner) -> ! {
                 write!(l2, "Pkt:{} T:{:.1}C", counter, temp).unwrap();
                 write!(l3, "RSSI:{}dBm", status.rssi).unwrap();
                 write!(l4, "SNR:{}dB", status.snr).unwrap();
-                board::show_lines(&mut oled, &["LoRa Receiver", &l1, &l2, &l3, &l4]);
+                common::show_lines(&mut oled, &["LoRa Receiver", &l1, &l2, &l3, &l4]);
 
                 info!("--- Packet Received ---");
                 info!(
@@ -96,12 +98,12 @@ async fn main(_spawner: Spawner) -> ! {
                 info!("Invalid packet size: {} bytes (expected 12)", len);
                 let mut l: String<24> = String::new();
                 write!(l, "Size: {}B", len).unwrap();
-                board::show_lines(&mut oled, &["LoRa Receiver", "Invalid packet", &l]);
+                common::show_lines(&mut oled, &["LoRa Receiver", "Invalid packet", &l]);
                 Timer::after(Duration::from_millis(100)).await;
             }
             Err(e) => {
                 info!("Receive failed: {}", e);
-                board::show_lines(&mut oled, &["LoRa Receiver", "RX Error"]);
+                common::show_lines(&mut oled, &["LoRa Receiver", "RX Error"]);
                 Timer::after(Duration::from_millis(100)).await;
             }
         }

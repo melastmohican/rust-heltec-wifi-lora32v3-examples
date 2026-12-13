@@ -22,6 +22,8 @@ use heapless::String;
 use lora_phy::mod_params::{RxMode, SpreadingFactor};
 use rust_heltec_wifi_lora32v3_examples as board;
 
+mod common;
+
 esp_bootloader_esp_idf::esp_app_desc!();
 
 #[esp_rtos::main]
@@ -32,15 +34,15 @@ async fn main(_spawner: Spawner) -> ! {
 
     let mut led = Output::new(p.GPIO35, Level::Low, OutputConfig::default());
     let (mut oled, _oled_pins) =
-        board::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
-    board::show_lines(&mut oled, &["LoRa Text Receiver", "Initializing..."]);
+        common::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
+    common::show_lines(&mut oled, &["LoRa Text Receiver", "Initializing..."]);
     let mut radio = board::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
     )
     .await;
     let modulation = board::lora_modulation(&mut radio, SpreadingFactor::_7);
     let packet = board::lora_rx_packet(&mut radio, &modulation);
-    board::show_lines(
+    common::show_lines(
         &mut oled,
         &["LoRa Text Receiver", "Waiting for", "packets..."],
     );
@@ -69,7 +71,7 @@ async fn main(_spawner: Spawner) -> ! {
                 write!(l1, "{}", &text[..text.len().min(21)]).unwrap();
                 write!(l2, "{}", text.get(21..).unwrap_or("")).unwrap();
                 write!(l3, "RSSI:{} SNR:{}", status.rssi, status.snr).unwrap();
-                board::show_lines(&mut oled, &["LoRa Text Receiver", &l1, &l2, &l3]);
+                common::show_lines(&mut oled, &["LoRa Text Receiver", &l1, &l2, &l3]);
                 led.set_low();
             }
             Ok(Err(e)) => info!("RX failed: {}", e),

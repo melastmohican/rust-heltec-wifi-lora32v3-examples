@@ -13,6 +13,7 @@
 
 use core::fmt::Write;
 
+use common::images::{HELTEC_LOGO, HELTEC_LOGO_WIDTH};
 use defmt::info;
 use embassy_executor::Spawner;
 use embassy_time::{Duration, Timer, with_timeout};
@@ -26,8 +27,9 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 use heapless::String;
 use lora_phy::mod_params::{RxMode, SpreadingFactor};
-use rust_heltec_wifi_lora32v3_examples::images::{HELTEC_LOGO, HELTEC_LOGO_WIDTH};
-use rust_heltec_wifi_lora32v3_examples::{self as board};
+use rust_heltec_wifi_lora32v3_examples as board;
+
+mod common;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -41,7 +43,7 @@ async fn main(_spawner: Spawner) -> ! {
     let mut button = Input::new(p.GPIO0, InputConfig::default().with_pull(Pull::Up));
 
     let (mut oled, _oled_pins) =
-        board::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
+        common::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
 
     // Logo
     let raw: ImageRaw<BinaryColor> = ImageRaw::new(&HELTEC_LOGO, HELTEC_LOGO_WIDTH);
@@ -65,7 +67,7 @@ async fn main(_spawner: Spawner) -> ! {
     let modulation = board::lora_modulation(&mut radio, SpreadingFactor::_7);
     let mut tx_packet = board::lora_tx_packet(&mut radio, &modulation);
     let rx_packet = board::lora_rx_packet(&mut radio, &modulation);
-    board::show_lines(&mut oled, &["lora data show", "waiting lora data!"]);
+    common::show_lines(&mut oled, &["lora data show", "waiting lora data!"]);
 
     let mut tx_number: i16 = 0;
     let mut rx_number: u16 = 0;
@@ -126,7 +128,7 @@ async fn main(_spawner: Spawner) -> ! {
                 write!(l1, "R_data:{}", data).unwrap();
                 write!(l2, "R_Size:{} R_rssi:{}", len, rssi).unwrap();
                 write!(l3, "send num: {}", tx_number).unwrap();
-                board::show_lines(&mut oled, &["lora data show", &l1, &l2, "", "", &l3]);
+                common::show_lines(&mut oled, &["lora data show", &l1, &l2, "", "", &l3]);
             }
             Ok(Some(Err(e))) => info!("RX failed: {}", e),
             Ok(None) => info!("BOOT pressed (rx count {}), resending", rx_number),

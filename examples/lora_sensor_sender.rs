@@ -22,6 +22,8 @@ use heapless::String;
 use lora_phy::mod_params::SpreadingFactor;
 use rust_heltec_wifi_lora32v3_examples as board;
 
+mod common;
+
 esp_bootloader_esp_idf::esp_app_desc!();
 
 /// Arduino's `temperatureRead()` reads the ESP32-S3 internal sensor. esp-hal 1.2 has no
@@ -39,8 +41,8 @@ async fn main(_spawner: Spawner) -> ! {
 
     let mut led = Output::new(p.GPIO35, Level::Low, OutputConfig::default());
     let (mut oled, _oled_pins) =
-        board::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
-    board::show_lines(&mut oled, &["LoRa Sender", "Initializing..."]);
+        common::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
+    common::show_lines(&mut oled, &["LoRa Sender", "Initializing..."]);
 
     let mac = esp_hal::efuse::base_mac_address();
     let chip_id: [u8; 6] = mac.as_bytes().try_into().unwrap();
@@ -53,7 +55,7 @@ async fn main(_spawner: Spawner) -> ! {
 
     let mut id_line: String<16> = String::new();
     write!(id_line, "ID:{:02X}{:02X}", chip_id[1], chip_id[0]).unwrap();
-    board::show_lines(&mut oled, &["LoRa Sender", "Ready!", id_line.as_str()]);
+    common::show_lines(&mut oled, &["LoRa Sender", "Ready!", id_line.as_str()]);
     Timer::after(Duration::from_secs(2)).await;
 
     let mut counter: u16 = 0;
@@ -69,7 +71,7 @@ async fn main(_spawner: Spawner) -> ! {
         let mut l2: String<24> = String::new();
         write!(l1, "Pkt: {}", counter).unwrap();
         write!(l2, "Temp: {:.1}C", temp_c).unwrap();
-        board::show_lines(&mut oled, &["LoRa Sender", &l1, &l2, "Sending..."]);
+        common::show_lines(&mut oled, &["LoRa Sender", &l1, &l2, "Sending..."]);
         info!("Sending packet #{}: Temp={}C", counter, temp_c);
 
         led.set_high();
@@ -85,12 +87,12 @@ async fn main(_spawner: Spawner) -> ! {
         match result {
             Ok(()) => {
                 info!("Packet sent successfully!");
-                board::show_lines(&mut oled, &["LoRa Sender", &l1, &l2, "Sent!"]);
+                common::show_lines(&mut oled, &["LoRa Sender", &l1, &l2, "Sent!"]);
                 counter = counter.wrapping_add(1);
             }
             Err(e) => {
                 info!("Transmission failed: {}", e);
-                board::show_lines(&mut oled, &["LoRa Sender", "TX Failed!"]);
+                common::show_lines(&mut oled, &["LoRa Sender", "TX Failed!"]);
             }
         }
         Timer::after(Duration::from_secs(10)).await;

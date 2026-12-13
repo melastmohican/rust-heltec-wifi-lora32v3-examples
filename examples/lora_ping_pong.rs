@@ -21,6 +21,8 @@ use heapless::String;
 use lora_phy::mod_params::{RxMode, SpreadingFactor};
 use rust_heltec_wifi_lora32v3_examples as board;
 
+mod common;
+
 esp_bootloader_esp_idf::esp_app_desc!();
 
 /// Staggered against the XIAO sketch's 3000 ms, same as `SX126x_PingPong.ino`.
