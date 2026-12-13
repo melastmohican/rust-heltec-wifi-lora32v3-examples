@@ -1,6 +1,6 @@
-//! LoRa receiver with OLED status. Port of `arduino_lora_receiver.ino`.
+//! LoRa sensor-data receiver with OLED status. Port of `arduino_lora_receiver.ino`.
 //!
-//! Decodes the 12-byte packet sent by `lora_oled_sender` / `arduino_lora_sender`
+//! Decodes the 12-byte packet sent by `lora_sensor_sender` / `arduino_lora_sender`
 //! (chip ID, temperature f32 LE, counter u16 LE) and shows it on the OLED.
 //! 915 MHz, BW 125 kHz, SF10, CR 4/5.
 

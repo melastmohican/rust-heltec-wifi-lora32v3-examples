@@ -1,8 +1,9 @@
-//! LoRa sender. Port of `LoRaSender.ino`.
+//! LoRa text sender with OLED status. Port of `LoRaSender.ino` (Heltec library, needs a licence;
+//! this version uses `lora-phy`).
 //!
 //! 915 MHz, BW 125 kHz, SF7, CR 4/5, private sync word, 5 dBm, one packet per second:
 //! `Hello world number 0.01`, `0.02`, ... Pair it with the Arduino `SX126x_Receive_Blocking`
-//! or `LoRaReceiver` sketch (or the `lora_receiver` example) on a second board.
+//! sketch (RadioLib) or the `lora_text_receiver` example on a second board.
 
 #![no_std]
 #![no_main]
@@ -30,6 +31,9 @@ async fn main(_spawner: Spawner) -> ! {
     esp_rtos::start(timg0.timer0, p.FROM_CPU_INTR0);
 
     let mut led = Output::new(p.GPIO35, Level::Low, OutputConfig::default());
+    let (mut oled, _oled_pins) =
+        board::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
+    board::show_lines(&mut oled, &["LoRa Text Sender", "Initializing..."]);
     let mut radio = board::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
     )
@@ -58,6 +62,10 @@ async fn main(_spawner: Spawner) -> ! {
             text.len()
         );
 
+        let mut l1: String<24> = String::new();
+        write!(l1, "Sending #{}", hundredths).unwrap();
+        board::show_lines(&mut oled, &["LoRa Text Sender", &l1, text.as_str()]);
+
         led.set_high();
         let result = async {
             radio
@@ -69,8 +77,17 @@ async fn main(_spawner: Spawner) -> ! {
         led.set_low();
 
         match result {
-            Ok(()) => info!("TX done......"),
-            Err(e) => info!("TX failed: {}", e),
+            Ok(()) => {
+                info!("TX done......");
+                board::show_lines(
+                    &mut oled,
+                    &["LoRa Text Sender", &l1, text.as_str(), "Sent!"],
+                );
+            }
+            Err(e) => {
+                info!("TX failed: {}", e);
+                board::show_lines(&mut oled, &["LoRa Text Sender", "TX Failed!"]);
+            }
         }
     }
 }

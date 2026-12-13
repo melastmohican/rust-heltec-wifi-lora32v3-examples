@@ -31,29 +31,34 @@ Run one with `cargo run --release --example <name>`.
 
 | Example | Arduino sketch | What it does |
 |---|---|---|
-| `lora_sender` | `LoRaSender` | Sends `Hello world number 0.01`, `0.02`, ... once a second |
-| `lora_receiver` | `LoRaReceiver`, `SX126x_Receive_Blocking` | Prints payload, RSSI and SNR |
+| `lora_text_sender` | `LoRaSender`, `SX126x_*` | Plain text `Hello world number 0.01`, `0.02`, ... once a second, status on OLED |
+| `lora_text_receiver` | `LoRaReceiver`, `SX126x_Receive_Blocking` | Shows received text, RSSI and SNR |
+| `lora_sensor_sender` | `arduino_lora_sender` | 12-byte binary packet (chip ID, temperature, counter) every 10 s, status on OLED |
+| `lora_sensor_receiver` | `arduino_lora_receiver` | Decodes that packet and shows it on the OLED |
 | `lora_ping_pong` | `pingpong`, `SX126x_PingPong` | Replies `hello <n>, Rssi : <rssi>` to whatever it hears |
-| `lora_oled_sender` | `arduino_lora_sender` | 12-byte packet (chip ID, temperature, counter) every 10 s, status on OLED |
-| `lora_oled_receiver` | `arduino_lora_receiver` | Decodes that packet and shows it on the OLED |
 | `oled_demo` | `SimpleDemo` | Text, shapes, progress bar and logo |
 | `factory_test` | `WiFi_LoRa_32_V3_FactoryTest_V1` | Logo, chip ID, LoRa ping-pong, BOOT button resends |
 
 Not ported: the two LoRaWAN sketches; the WiFi scan in `factory_test` (`esp-radio` 1.0 needs esp-hal 1.3,
 which needs a newer rustc than the Xtensa toolchain provides); the MCU temperature in
-`lora_oled_sender` (esp-hal has no S3 temperature sensor driver, so the field is NaN).
+`lora_sensor_sender` (esp-hal has no S3 temperature sensor driver, so the field is NaN).
 
 ## Interop test with the Arduino sketches
 
 All pairs use 915 MHz, BW 125 kHz, CR 4/5, 8-symbol preamble, private sync word (0x12), TCXO 1.8 V,
-DIO2 as RF switch. Flash one board with Rust and the other with Arduino:
+DIO2 as RF switch. Flash one board with Rust and the other with Arduino.
 
-| Rust example | Arduino sketch | SF |
-|---|---|---|
-| `lora_sender` | `SX126x_Receive_Blocking` or `LoRaReceiver` | 7 |
-| `lora_receiver` | `LoRaSender` | 7 |
-| `lora_ping_pong` | `SX126x_PingPong` | 7 |
-| `lora_oled_sender` | `arduino_lora_receiver` | 10 |
-| `lora_oled_receiver` | `arduino_lora_sender` | 10 |
+Sketches that include `LoRaWan_APP.h` (`LoRaSender`, `LoRaReceiver`, `pingpong`, the factory test) use
+Heltec's closed library and print `Please provide a correct license!` without a licence key, so they
+can't be used as test counterparts. Use the RadioLib sketches:
 
-`pingpong.ino` (Heltec library) defaults to 865 MHz; set `RF_FREQUENCY` to 915000000 to pair it.
+| Rust example | Arduino sketch (RadioLib) | SF | Data |
+|---|---|---|---|
+| `lora_text_sender` | `SX126x_Receive_Blocking` | 7 | text |
+| `lora_text_receiver` | `SX126x_PingPong` (sends text after a 4.5 s RX timeout) | 7 | text |
+| `lora_ping_pong` | `SX126x_PingPong` | 7 | text |
+| `factory_test` | `SX126x_PingPong` | 7 | text |
+| `lora_sensor_sender` | `arduino_lora_receiver` | 10 | binary |
+| `lora_sensor_receiver` | `arduino_lora_sender` | 10 | binary |
+
+Tested on two boards: `lora_text_sender` to `SX126x_Receive_Blocking`, and both sensor pairs.

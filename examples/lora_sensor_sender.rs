@@ -1,9 +1,9 @@
-//! LoRa sender with OLED status. Port of `arduino_lora_sender.ino`.
+//! LoRa sensor-data sender with OLED status. Port of `arduino_lora_sender.ino`.
 //!
 //! Every 10 s sends a 12-byte packet: chip ID (6 bytes, the MAC in `ESP.getEfuseMac()` byte
 //! order), MCU temperature (f32 LE) and a packet counter (u16 LE). 915 MHz, BW 125 kHz,
 //! SF10, CR 4/5, 14 dBm. NOTE: the temperature field is NaN, see `mcu_temperature_c`. Pair it with the Arduino `arduino_lora_receiver` sketch or the
-//! `lora_oled_receiver` example.
+//! `lora_sensor_receiver` example.
 
 #![no_std]
 #![no_main]
