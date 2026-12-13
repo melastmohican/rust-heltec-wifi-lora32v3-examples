@@ -44,14 +44,8 @@ pub struct OledPins {
     _rst: Output<'static>,
 }
 
-/// Power the OLED through Vext, pulse its reset line and bring up the SSD1306.
-pub async fn init_oled(
-    i2c0: I2C0<'static>,
-    sda: GPIO17<'static>,
-    scl: GPIO18<'static>,
-    rst: GPIO21<'static>,
-    vext: GPIO36<'static>,
-) -> (Oled, OledPins) {
+/// Power the OLED through Vext and pulse its reset line.
+pub async fn power_oled(rst: GPIO21<'static>, vext: GPIO36<'static>) -> OledPins {
     // Vext is active low.
     let vext = Output::new(vext, Level::Low, OutputConfig::default());
     embassy_time::Timer::after_millis(100).await;
@@ -60,15 +54,29 @@ pub async fn init_oled(
     embassy_time::Timer::after_millis(20).await;
     rst.set_high();
     embassy_time::Timer::after_millis(20).await;
+    OledPins {
+        _vext: vext,
+        _rst: rst,
+    }
+}
 
-    let i2c = I2c::new(
+/// The OLED I2C bus: 400 kHz on SDA=17, SCL=18.
+pub fn oled_i2c(
+    i2c0: I2C0<'static>,
+    sda: GPIO17<'static>,
+    scl: GPIO18<'static>,
+) -> I2c<'static, Blocking> {
+    I2c::new(
         i2c0,
         I2cConfig::default().with_frequency(Rate::from_khz(400)),
     )
     .unwrap()
     .with_sda(sda)
-    .with_scl(scl);
+    .with_scl(scl)
+}
 
+/// Bring up the SSD1306 on an already powered I2C bus.
+pub fn oled_from_i2c(i2c: I2c<'static, Blocking>) -> Oled {
     let mut display = Ssd1306::new(
         I2CDisplayInterface::new(i2c),
         DisplaySize128x64,
@@ -76,13 +84,20 @@ pub async fn init_oled(
     )
     .into_buffered_graphics_mode();
     display.init().unwrap();
-    (
-        display,
-        OledPins {
-            _vext: vext,
-            _rst: rst,
-        },
-    )
+    display
+}
+
+/// Power the OLED through Vext, pulse its reset line and bring up the SSD1306.
+pub async fn init_oled(
+    i2c0: I2C0<'static>,
+    sda: GPIO17<'static>,
+    scl: GPIO18<'static>,
+    rst: GPIO21<'static>,
+    vext: GPIO36<'static>,
+) -> (Oled, OledPins) {
+    let pins = power_oled(rst, vext).await;
+    let display = oled_from_i2c(oled_i2c(i2c0, sda, scl));
+    (display, pins)
 }
 
 /// Clear the display and draw up to six lines of text (6x10 font), then flush.

@@ -44,7 +44,7 @@ The battery reading is only meaningful with a battery connected.
 
 ## Examples
 
-Ports of the Arduino sketches in `Arduino/HeltecWiFiLoRa32/`, using open-source crates
+Ports of the Arduino sketches in `Arduino/HeltecWiFiLoRa32/` (plus `i2c_scan` and `pdqgraphicstest` from the Waveshare ESP32-S3 repo), using open-source crates
 (`lora-phy` for the SX1262, `ssd1306` + `embedded-graphics` for the OLED) instead of Heltec's library.
 Run one with `cargo run --release --example <name>`.
 
@@ -57,6 +57,8 @@ Run one with `cargo run --release --example <name>`.
 | `lora_sensor_receiver` | `arduino_lora_receiver` | Decodes that packet and shows it on the OLED |
 | `lora_ping_pong` | `pingpong`, `SX126x_PingPong` | Replies `hello <n>, Rssi : <rssi>` to whatever it hears |
 | `oled_demo` | `SimpleDemo` | Text, shapes, progress bar and logo |
+| `i2c_scan` | Waveshare `i2c_scan` | Scans I2C0 (SDA 17, SCL 18), lists addresses and names on the OLED and in the log (the OLED is at `0x3C`) |
+| `pdqgraphicstest` | Waveshare `pdqgraphicstest` | 13 `embedded-graphics` benchmarks on the 128x64 monochrome OLED, times in the log, then a 3 page scorecard |
 | `factory_test` | `WiFi_LoRa_32_V3_FactoryTest_V1` | Logo, chip ID, LoRa ping-pong, BOOT button resends |
 
 Not ported: the two LoRaWAN sketches; the WiFi scan in `factory_test` (`esp-radio` 1.0 needs esp-hal 1.3,
