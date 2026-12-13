@@ -1,6 +1,22 @@
 # rust-heltec-wifi-lora32v3-examples
 
-Rust Embassy examples for the Heltec WiFi LoRa 32 V3 (ESP32-S3, SX1262, 128x64 OLED).
+Rust Embassy examples for the Heltec WiFi LoRa 32 V3, built with `esp-hal` (1.2), `esp-rtos`, `embassy` and `defmt`.
+
+## Hardware Overview
+
+- **Board:** Heltec WiFi LoRa 32 V3
+- **SoC:** ESP32-S3 (dual-core Xtensa LX7 @ 240 MHz, Wi-Fi, Bluetooth 5 LE, 8 MB flash)
+- **Onboard peripherals:** SX1262 LoRa radio, 0.96" 128x64 SSD1306 OLED (I2C `0x3C`), CP2102 USB-UART
+
+### Pin Assignments
+
+| Peripheral | Signal | GPIO | Notes |
+|---|---|---|---|
+| **SX1262 (SPI2)** | NSS / SCK / MOSI / MISO | 8 / 9 / 10 / 11 | |
+| | RST / BUSY / DIO1 | 12 / 13 / 14 | DIO2 drives the RF switch, DIO3 the 1.8 V TCXO |
+| **SSD1306 (I2C0)** | SDA / SCL / RST | 17 / 18 / 21 | |
+| **Vext** | Control | 36 | Active low, powers the OLED |
+| **LED / BOOT button** | | 35 / 0 | |
 
 ## Setup
 
@@ -61,4 +77,9 @@ can't be used as test counterparts. Use the RadioLib sketches:
 | `lora_sensor_sender` | `arduino_lora_receiver` | 10 | binary |
 | `lora_sensor_receiver` | `arduino_lora_sender` | 10 | binary |
 
-Tested on two boards: `lora_text_sender` to `SX126x_Receive_Blocking`, and both sensor pairs.
+All seven examples were tested on two boards against the sketches above, serial output and OLED checked.
+The LoRa examples assume the 915 MHz US band; change `LORA_FREQUENCY_HZ` in `src/lib.rs` for other regions.
+
+## License
+
+Licensed under either of Apache License 2.0 or MIT license at your option.
