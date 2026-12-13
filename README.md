@@ -79,7 +79,7 @@ can't be used as test counterparts. Use the RadioLib sketches:
 | `lora_sensor_receiver` | `arduino_lora_sender` | 10 | binary |
 
 All seven examples were tested on two boards against the sketches above, serial output and OLED checked.
-The LoRa examples assume the 915 MHz US band; change `LORA_FREQUENCY_HZ` in `src/lib.rs` for other regions.
+The LoRa examples assume the 915 MHz US band; change `LORA_FREQUENCY_HZ` in `examples/common/mod.rs` for other regions.
 
 ## License
 

@@ -27,7 +27,6 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 use heapless::String;
 use lora_phy::mod_params::{RxMode, SpreadingFactor};
-use rust_heltec_wifi_lora32v3_examples as board;
 
 mod common;
 
@@ -60,13 +59,13 @@ async fn main(_spawner: Spawner) -> ! {
         m[5], m[4], m[3], m[2], m[1], m[0]
     );
 
-    let mut radio = board::init_lora(
+    let mut radio = common::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
     )
     .await;
-    let modulation = board::lora_modulation(&mut radio, SpreadingFactor::_7);
-    let mut tx_packet = board::lora_tx_packet(&mut radio, &modulation);
-    let rx_packet = board::lora_rx_packet(&mut radio, &modulation);
+    let modulation = common::lora_modulation(&mut radio, SpreadingFactor::_7);
+    let mut tx_packet = common::lora_tx_packet(&mut radio, &modulation);
+    let rx_packet = common::lora_rx_packet(&mut radio, &modulation);
     common::show_lines(&mut oled, &["lora data show", "waiting lora data!"]);
 
     let mut tx_number: i16 = 0;

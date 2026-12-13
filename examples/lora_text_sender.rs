@@ -20,7 +20,6 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 use heapless::String;
 use lora_phy::mod_params::SpreadingFactor;
-use rust_heltec_wifi_lora32v3_examples as board;
 
 mod common;
 
@@ -36,12 +35,12 @@ async fn main(_spawner: Spawner) -> ! {
     let (mut oled, _oled_pins) =
         common::init_oled(p.I2C0, p.GPIO17, p.GPIO18, p.GPIO21, p.GPIO36).await;
     common::show_lines(&mut oled, &["LoRa Text Sender", "Initializing..."]);
-    let mut radio = board::init_lora(
+    let mut radio = common::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
     )
     .await;
-    let modulation = board::lora_modulation(&mut radio, SpreadingFactor::_7);
-    let mut packet = board::lora_tx_packet(&mut radio, &modulation);
+    let modulation = common::lora_modulation(&mut radio, SpreadingFactor::_7);
+    let mut packet = common::lora_tx_packet(&mut radio, &modulation);
     info!("LoRa sender ready");
 
     // The Arduino sketch adds 0.01 to a double each time; count in hundredths instead.

@@ -20,7 +20,6 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 use heapless::String;
 use lora_phy::mod_params::SpreadingFactor;
-use rust_heltec_wifi_lora32v3_examples as board;
 
 mod common;
 
@@ -46,12 +45,12 @@ async fn main(_spawner: Spawner) -> ! {
 
     let mac = esp_hal::efuse::base_mac_address();
     let chip_id: [u8; 6] = mac.as_bytes().try_into().unwrap();
-    let mut radio = board::init_lora(
+    let mut radio = common::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
     )
     .await;
-    let modulation = board::lora_modulation(&mut radio, SpreadingFactor::_10);
-    let mut packet = board::lora_tx_packet(&mut radio, &modulation);
+    let modulation = common::lora_modulation(&mut radio, SpreadingFactor::_10);
+    let mut packet = common::lora_tx_packet(&mut radio, &modulation);
 
     let mut id_line: String<16> = String::new();
     write!(id_line, "ID:{:02X}{:02X}", chip_id[1], chip_id[0]).unwrap();

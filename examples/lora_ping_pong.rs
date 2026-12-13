@@ -19,7 +19,6 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_println as _;
 use heapless::String;
 use lora_phy::mod_params::{RxMode, SpreadingFactor};
-use rust_heltec_wifi_lora32v3_examples as board;
 
 mod common;
 
@@ -41,13 +40,13 @@ async fn main(_spawner: Spawner) -> ! {
     esp_rtos::start(timg0.timer0, p.FROM_CPU_INTR0);
 
     let mut led = Output::new(p.GPIO35, Level::Low, OutputConfig::default());
-    let mut radio = board::init_lora(
+    let mut radio = common::init_lora(
         p.SPI2, p.GPIO9, p.GPIO10, p.GPIO11, p.GPIO8, p.GPIO12, p.GPIO13, p.GPIO14,
     )
     .await;
-    let modulation = board::lora_modulation(&mut radio, SpreadingFactor::_7);
-    let mut tx_packet = board::lora_tx_packet(&mut radio, &modulation);
-    let rx_packet = board::lora_rx_packet(&mut radio, &modulation);
+    let modulation = common::lora_modulation(&mut radio, SpreadingFactor::_7);
+    let mut tx_packet = common::lora_tx_packet(&mut radio, &modulation);
+    let rx_packet = common::lora_rx_packet(&mut radio, &modulation);
     info!("LoRa ping-pong ready");
 
     let mut tx_number: i16 = 0;
