@@ -29,13 +29,16 @@ source ~/export-esp.sh
 ## Run
 
 ```bash
-cargo run --release --example chip_info
+cargo run --release
 ```
 
 This flashes over the USB-C port (CP2102) and decodes `defmt` logs in the terminal.
 `probe-rs` does not work over that port: the S3's USB-JTAG pins (GPIO19/20) are only on the header.
 
-`examples/chip_info.rs` prints chip revision, MAC, chip ID, flash size and reset reason,
+`src/main.rs` is a generic Embassy starting point: it logs `Hello world!` and blinks the LED (GPIO35) once a second.
+The examples below run with `cargo run --release --example <name>`.
+
+`chip_info` prints chip revision, MAC, chip ID, flash size and reset reason,
 then uptime and battery voltage every 5 seconds.
 The battery reading is only meaningful with a battery connected.
 
