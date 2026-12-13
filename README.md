@@ -29,13 +29,13 @@ source ~/export-esp.sh
 ## Run
 
 ```bash
-cargo run --release
+cargo run --release --example chip_info
 ```
 
 This flashes over the USB-C port (CP2102) and decodes `defmt` logs in the terminal.
 `probe-rs` does not work over that port: the S3's USB-JTAG pins (GPIO19/20) are only on the header.
 
-`src/main.rs` prints chip revision, MAC, chip ID, flash size and reset reason,
+`examples/chip_info.rs` prints chip revision, MAC, chip ID, flash size and reset reason,
 then uptime and battery voltage every 5 seconds.
 The battery reading is only meaningful with a battery connected.
 
@@ -47,6 +47,7 @@ Run one with `cargo run --release --example <name>`.
 
 | Example | Arduino sketch | What it does |
 |---|---|---|
+| `chip_info` | `GetChipID` | Chip revision, MAC, chip ID, flash size, reset reason, then uptime and battery voltage |
 | `lora_text_sender` | `LoRaSender`, `SX126x_*` | Plain text `Hello world number 0.01`, `0.02`, ... once a second, status on OLED |
 | `lora_text_receiver` | `LoRaReceiver`, `SX126x_Receive_Blocking` | Shows received text, RSSI and SNR |
 | `lora_sensor_sender` | `arduino_lora_sender` | 12-byte binary packet (chip ID, temperature, counter) every 10 s, status on OLED |
