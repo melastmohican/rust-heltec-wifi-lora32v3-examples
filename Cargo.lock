@@ -1624,12 +1624,10 @@ dependencies = [
 name = "rust-heltec-wifi-lora32v3-examples"
 version = "0.1.0"
 dependencies = [
- "critical-section",
  "defmt 1.2.0",
  "embassy-executor",
  "embassy-time",
  "embedded-graphics",
- "embedded-hal-async",
  "embedded-hal-bus",
  "esp-backtrace",
  "esp-bootloader-esp-idf",
@@ -1640,7 +1638,6 @@ dependencies = [
  "heapless 0.8.0",
  "lora-phy",
  "ssd1306",
- "static_cell",
 ]
 
 [[package]]
